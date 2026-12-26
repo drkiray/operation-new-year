@@ -136,17 +136,19 @@ async function act(a,i) {
     case 'finish': {
       const pending=player.coins.indexOf('pending')
       if (pending!==-1) return act('coin',pending)
-      return modal('Завершить игру?',`<p>Ты уверен, что хочешь завершить игру? После подтверждения изменить результаты будет нельзя.</p>
+      return modal('Завершить свою игру?',`<p>После отправки изменить твой счёт будет нельзя. Остальные смогут продолжать игру, а новые участники — присоединиться, если есть места.</p>
       ${summary(player)}${btn('submit','Отправить результат','primary')}${btn('dismiss','Продолжить игру','plain')}`)
     }
     case 'submit': return finish()
     case 'refresh': return refresh(true)
     case 'update': return host()
     case 'open':
-      return modal('Открыть итоги?',`
-        ${counts.total!==counts.finished?`<p class="important">Ещё не все завершили игру. Без результата останутся ${counts.total-counts.finished} из ${counts.total}.</p>`:''}
-        <p>Все увидят таблицу. Войти в игру и отправить очки больше не получится.</p>
-        ${btn('publish','Открыть общие результаты','primary')}${btn('dismiss','Отмена','plain')}`)
+      return modal('Закрыть вход и открыть итоги?',`
+        <p class="important">Игра закончится для всех. Новые участники не смогут войти, а остальные — отправить результаты.</p>
+        <p>Зарегистрировано ${counts.total} из 11. Результатов получено — ${counts.finished}.</p>
+        ${counts.total!==counts.finished?`<p>Без результата останутся ${counts.total-counts.finished} из ${counts.total}.</p>`:''}
+        <p>Все увидят итоговую таблицу. Отменить это действие в приложении нельзя.</p>
+        ${btn('dismiss','Оставить игру открытой','primary')}${btn('publish','Закрыть вход и открыть итоги','danger')}`)
     case 'publish': return host('publish')
     case 'reset': return modal('Сбросить игру?',resetForm(counts))
   }

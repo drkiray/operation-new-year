@@ -17,8 +17,8 @@ export function login(pending) {
     ${btn('rules',icon('rules')+'Правила игры','plain')}
   </div>`
 }
-export const waiting = p => `<div class="center">${crest}<h1>Операция завершена!</h1>
-  <p>Общие результаты станут доступны после окончания вечеринки.</p>
+export const waiting = p => `<div class="center">${crest}<h1>Твой результат сохранён</h1>
+  <p>${escapeName(p.name)}, для тебя игра завершена. Остальные могут продолжать. Когда организатор откроет общие итоги, нажми «Обновить результаты».</p>
   ${summary(p)}${btn('refresh',icon('back')+'Обновить результаты','primary')}</div>`
 
 export function results(board,p) {
@@ -34,9 +34,10 @@ function standings(board,p) {
 }
 export function organizer(info,board) {
   return `<div class="center">${crest}<h1>Организатор</h1>
-  ${info ? `<dl><div><dt>Зарегистрировано</dt><dd>${info.total} из 11</dd></div><div><dt>Завершили игру</dt><dd>${info.finished}</dd></div></dl>
+  ${info ? `<dl><div><dt>Зарегистрировано</dt><dd>${info.total} из 11</dd></div><div><dt>Отправили результат</dt><dd>${info.finished}</dd></div></dl>
     ${board ? '<h2>Итоги открыты</h2>'+standings(board)
-      : info.total ? btn('open','Открыть общие результаты','primary') : '<p>Игра открыта для регистрации.</p>'}
+      : info.total ? `<p>${info.total<11?'Вход открыт. Свободных мест — '+(11-info.total)+'.':'Все 11 мест заняты.'} Открывай итоги, только когда вечеринка закончится.</p>
+        ${btn('open','Завершить игру для всех','secondary')}` : '<p>Игра открыта для регистрации.</p>'}
     ${btn('update','Обновить данные','secondary')}
     ${info.total ? btn('reset','Сбросить игру','reset') : ''}` :
     `<form id="host"><label for="code">Код организатора</label><div class="field">${icon('lock')}<input id="code" name="code" type="password" maxlength="100" required autocomplete="off"></div>
