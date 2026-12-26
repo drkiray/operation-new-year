@@ -100,6 +100,9 @@ article.failed {background:#c9cfc5;color:#48534d}
 .personal>.plain,.center>.plain {width:100%;margin-top:10px}
 .center p {margin:14px 0;color:var(--soft)}
 .center .secondary,.modal-body button+button {margin-top:10px}
+.reset {display:flex;margin:20px auto 0;color:#ffc2ac;border:1px solid #d9907966;padding:0 20px}
+#reset-game {margin:20px 0 0}
+.danger {width:100%;min-height:54px;background:#a6332e;color:#fff;padding:10px 12px}
 dl {margin:22px 0;border-radius:14px;background:#00241c66;text-align:left;padding:8px 16px}
 dl div {padding:10px 0}
 dl div+div {border-top:1px solid #ffffff1a}

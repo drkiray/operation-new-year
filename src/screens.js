@@ -23,17 +23,34 @@ export const waiting = p => `<div class="center">${crest}<h1>Операция з
 
 export function results(board,p) {
   return `<div class="center">${crest}<h1>Операция завершена!</h1>
-    <table><thead><tr><th>Место</th><th>Имя</th><th>Очки</th></tr></thead><tbody>
+    ${standings(board,p)}</div>`
+}
+
+function standings(board,p) {
+  return `<table><thead><tr><th>Место</th><th>Имя</th><th>Очки</th></tr></thead><tbody>
     ${board.map(row=>`<tr class="rank${row.place}"><td><b>${row.place??'—'}</b></td><td>${escapeName(row.name)}${p?.name===row.name?' <small>это ты</small>':''}</td><td>${row.score??'—'}</td></tr>`).join('')}
     </tbody></table>
-    ${board.some(r=>r.score===null)?'<p>Прочерк означает, что игрок не успел отправить результат.</p>':''}</div>`
+    ${board.some(r=>r.score===null)?'<p>Прочерк означает, что игрок не успел отправить результат.</p>':''}`
 }
-export function organizer(info) {
+export function organizer(info,board) {
   return `<div class="center">${crest}<h1>Организатор</h1>
   ${info ? `<dl><div><dt>Зарегистрировано</dt><dd>${info.total} из 11</dd></div><div><dt>Завершили игру</dt><dd>${info.finished}</dd></div></dl>
-    ${info.total?btn('open','Открыть общие результаты','primary'):''}
-    ${btn('update','Обновить данные','secondary')}` :
+    ${board ? '<h2>Итоги открыты</h2>'+standings(board)
+      : info.total ? btn('open','Открыть общие результаты','primary') : '<p>Игра открыта для регистрации.</p>'}
+    ${btn('update','Обновить данные','secondary')}
+    ${info.total ? btn('reset','Сбросить игру','reset') : ''}` :
     `<form id="host"><label for="code">Код организатора</label><div class="field">${icon('lock')}<input id="code" name="code" type="password" maxlength="100" required autocomplete="off"></div>
     <p class="error" role="alert"></p><button class="primary">Войти</button></form>`}
     <a class="plain" href="#">К игре</a></div>`
+}
+
+export function resetForm(info) {
+  return `<p class="important">Сброс удалит всех игроков, их задания и результаты. Отменить это действие нельзя.</p>
+    <p>Игроков в партии — ${info.total}. После сброса все 11 мест освободятся. Код организатора останется прежним.</p>
+    <form id="reset-game">
+      <label for="confirm-reset">Для подтверждения введи <strong>СБРОС</strong></label>
+      <div class="field"><input id="confirm-reset" name="confirmation" required autocomplete="off" autocorrect="off" autocapitalize="characters"></div>
+      <button type="submit" class="danger">Удалить данные и начать заново</button>
+      ${btn('dismiss','Отмена','plain')}
+    </form>`
 }

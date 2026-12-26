@@ -2,7 +2,7 @@ import { normalize, start, change, submission } from './game.js'
 import { key, load, save, newTicket } from './storage.js'
 import { configured, rpc } from './api.js'
 import { btn, personal, rules, summary, coinOptions } from './views.js'
-import { login, waiting, results, organizer } from './screens.js'
+import { login, waiting, results, organizer, resetForm } from './screens.js'
 import { icon } from './icons.js'
 
 const main = document.querySelector('#app')
@@ -33,8 +33,8 @@ function modal(title,content) {
 
 function render() {
   main.className = ''
-  if (state?.opened) main.innerHTML=results(state.board,player)
-  else if (hostPage) main.innerHTML=organizer(counts)
+  if (hostPage) main.innerHTML=organizer(counts,state?.board)
+  else if (state?.opened) main.innerHTML=results(state.board,player)
   else if (!player?.id) main.innerHTML=login(player)
   else if (player.finished) main.innerHTML=waiting(player)
   else {
@@ -104,12 +104,18 @@ async function finish() {
   await refresh()
 }
 
-async function host(confirm=false) {
-  const info=await rpc('host',{p_code:hostCode,p_confirm:confirm?counts:null})
+async function host(action) {
+  const confirm = action==='reset' ? {action,counts,opened:state.opened}
+    : action==='publish' ? counts : null
+  const info=await rpc('host',{p_code:hostCode,p_confirm:confirm})
+  state=info
   counts=info.counts
   dialog.close()
   render()
-  if (info.opened) await refresh()
+  if (action==='reset') {
+    window.scrollTo(0,0)
+    tell('Игра сброшена. Все 11 мест свободны.')
+  }
 }
 
 async function act(a,i) {
@@ -141,7 +147,8 @@ async function act(a,i) {
         ${counts.total!==counts.finished?`<p class="important">Ещё не все завершили игру. Без результата останутся ${counts.total-counts.finished} из ${counts.total}.</p>`:''}
         <p>Все увидят таблицу. Войти в игру и отправить очки больше не получится.</p>
         ${btn('publish','Открыть общие результаты','primary')}${btn('dismiss','Отмена','plain')}`)
-    case 'publish': return host(true)
+    case 'publish': return host('publish')
+    case 'reset': return modal('Сбросить игру?',resetForm(counts))
   }
 }
 
@@ -174,6 +181,10 @@ document.addEventListener('submit',e=>{
   const data=new FormData(e.target)
   run(e.target.querySelector('button'),()=>{
     if (e.target.id==='join') return join(normalize(data.get('name')))
+    if (e.target.id==='reset-game') {
+      if (data.get('confirmation').trim().toUpperCase()!=='СБРОС') return tell('Введи слово СБРОС кириллицей.')
+      return host('reset')
+    }
     hostCode=data.get('code').trim()
     return host()
   })
