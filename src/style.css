@@ -88,6 +88,7 @@ article:before {content:"";position:absolute;top:0;right:0;border:10px solid #e4
 .medium {color:#895906;background:#f6dfa6}
 .hard {color:#a6342b}
 article p {font-size:17px;line-height:1.42;margin:14px 0 18px;font-weight:500}
+article aside {font-size:14px;line-height:1.4;margin:-4px 0 16px;padding-left:10px;border-left:3px solid #bc923f;color:#55462e}
 .actions button {font-size:14px;min-height:44px;flex:1;padding:0 4px;border-radius:10px;gap:4px}
 .actions strong {font-size:15px}
 .actions strong svg {margin-right:6px}

@@ -2,7 +2,10 @@ export const key = 'operation-ny:' + location.pathname.replace(/index\.html$/, '
 
 export function load() {
   try {
-    return JSON.parse(localStorage.getItem(key))
+    const p = JSON.parse(localStorage.getItem(key))
+    // An older cached page could receive seven cards but initialize only six.
+    if (p?.missions?.length===7 && p.statuses?.length===6) p.statuses.push('active')
+    return p
   } catch {
     throw Error('Не удалось прочитать игру. Разреши хранение данных в браузере и обнови страницу.')
   }

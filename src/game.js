@@ -1,8 +1,12 @@
 export const normalize = name => name.trim().replace(/\s+/gu, ' ')
 
 export function start(ticket, data) {
-  return { ...ticket, ...data, statuses: Array(6).fill('active'),
+  return { ...ticket, ...data, statuses: data.missions.map(()=>'active'),
     coins: Array(3).fill('free'), finished:false }
+}
+
+export function maxScore({missions,coins}) {
+  return missions.reduce((sum,m)=>sum+m.points,coins.length)
 }
 
 export function change(player, kind, i, value) {

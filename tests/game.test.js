@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start, change, stats, submission, normalize} from '../src/game.js'
+import {start, change, stats, submission, normalize, maxScore} from '../src/game.js'
+import {personal, summary} from '../src/views.js'
 
-const missions=[1,1,2,2,3,3].map((points,id)=>({id:id+1,points}))
+const missions=[1,1,1,2,2,3,3].map((points,id)=>({id:id+1,points,media:id===2?'photo':null}))
 const initial=start({token:'test',round:'test'},{id:'test',name:'Аня',missions})
 test('нормализация имени',()=>{
   assert.equal(normalize('  Аня   К.  '),'Аня К.')
@@ -19,14 +20,25 @@ test('отмена, провал, незавершённое подозрени�
   p=change(p,'coins',1,'free')
   assert.deepEqual(p,initial)
 })
-test('максимум 15, нет повторного начисления, завершение необратимо',()=>{
+test('задание в беседе, счётчик и сохранение',()=>{
+  assert.equal(initial.statuses.length,7)
+  assert.equal(maxScore(initial),16)
+  assert.match(personal(initial),/0 из 7/)
+  assert.match(personal(initial),/согласие на съёмку/)
+  const saved=JSON.parse(JSON.stringify(change(initial,'statuses',2,'done')))
+  assert.equal(stats(saved).score,1)
+  assert.match(summary(saved),/1 из 16/)
+  assert.equal(submission(saved).p_tasks.length,7)
+  assert.equal(stats(change(saved,'statuses',2,'active')).score,0)
+})
+test('максимум 16, нет повторного начисления, завершение необратимо',()=>{
   let p=initial
-  for(let i=0;i<6;i++) p=change(p,'statuses',i,'done')
+  for(let i=0;i<7;i++) p=change(p,'statuses',i,'done')
   for(let i=0;i<3;i++) p=change(change(p,'coins',i,'pending'),'coins',i,'hit')
-  assert.deepEqual(stats(p),{score:15,done:6,failed:0,hits:3})
-  assert.equal(stats(change(p,'coins',1,'hit')).score,15)
-  assert.equal(stats(change(p,'coins',1,'free')).score,14)
-  assert.equal(stats(change(p,'statuses',5,'active')).score,12)
+  assert.deepEqual(stats(p),{score:16,done:7,failed:0,hits:3})
+  assert.equal(stats(change(p,'coins',1,'hit')).score,16)
+  assert.equal(stats(change(p,'coins',1,'free')).score,15)
+  assert.equal(stats(change(p,'statuses',5,'active')).score,13)
   assert.ok(!('score' in submission(p)))
   p={...p,finished:true}
   assert.equal(change(p,'statuses',1,'active'),p)
