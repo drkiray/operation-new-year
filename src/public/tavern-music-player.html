@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>DRKIRAY Music</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#110d18;color:#eee;font:14px system-ui}#player{width:100%;height:100%;min-height:200px}iframe{display:block;width:100%;height:100%;border:0}#note{padding:12px}</style></head>
+<body><div id="player"><div id="note">Подключение музыкального плеера…</div></div>
+<script>
+'use strict';
+const LOCAL='http://127.0.0.1:8765', PROTOCOL='drkiray-music-v1';
+let player=null, apiReady=false, playerReady=false, volume=35, desired=null, pendingPlay=false, active=null;
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
+function send(type,extra={}){if(parent!==window)parent.postMessage({protocol:PROTOCOL,type,...extra},LOCAL);}
+function event(type,data){
+ if(!active)return;
+ const meta=player?.getVideoData?.()||{};
+ if(meta.video_id&&meta.video_id!==active.videoId)return;
+ send(type,{track:active.track,videoId:active.videoId,title:meta.title||'',data});
+}
+function apply(){
+ if(!playerReady||!desired)return;
+ active={...desired};const d=desired;
+ if(d.play)player.loadVideoById(d.videoId);else player.cueVideoById(d.videoId);
+}
+function start(){
+ if(!apiReady||!desired)return;
+ if(player){apply();return;}
+ const iframe=document.createElement('iframe');iframe.id='yt';iframe.title='YouTube music player';
+ iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;
+ iframe.src='https://www.youtube.com/embed/'+encodeURIComponent(desired.videoId)+'?enablejsapi=1&playsinline=1&origin='+encodeURIComponent(location.origin);
+ document.getElementById('player').replaceChildren(iframe);
+ player=new YT.Player('yt',{events:{
+ onReady(){playerReady=true;player.setVolume(volume);if(desired)apply();else player.stopVideo();},
+ onStateChange(e){event('state',e.data);},
+ onError(e){event('error',e.data);},
+ onAutoplayBlocked(){event('autoplay',null);}
+ }});
+}
+window.addEventListener('message',e=>{
+ if(e.origin!==LOCAL||e.source!==parent||e.data?.protocol!==PROTOCOL)return;
+ const m=e.data;
+ switch(m.type){
+ case 'hello':if(apiReady)send('ready');break;
+ case 'load':if(!validId(m.videoId)||typeof m.track!=='string')return;desired={track:m.track,videoId:m.videoId,play:m.play===true};start();break;
+ case 'volume':if(!Number.isFinite(m.value))return;volume=Math.max(0,Math.min(100,m.value));if(playerReady)player.setVolume(volume);break;
+ case 'play':if(desired){desired.play=true;if(playerReady)player.playVideo();}break;
+ case 'pause':if(desired){desired.play=false;if(playerReady)player.pauseVideo();}break;
+ case 'stop':desired=null;active=null;if(playerReady)player.stopVideo();break;
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playerReady)player.pauseVideo();});
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;send('ready');};
+if(parent===window){document.getElementById('note').textContent='Этот плеер предназначен для локальной админки DRKIRAY.';}
+else {const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{document.getElementById('note').textContent='Не удалось загрузить YouTube API';send('connection-error');};document.head.append(s);}
+</script></body></html>
