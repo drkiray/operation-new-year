@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DRKIRAY — тест YouTube</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171321;color:#f5eefc;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:36px auto;padding:0 20px}h1{font-size:25px}p{color:#c6bbd6}iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:10px;background:#000}button{border:1px solid #8166a8;background:#3c2858;color:#fff;padding:10px 15px;border-radius:8px;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}#status{padding:10px;background:#262035;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c6bbd6}a{color:#d3afff}
+</style>
+</head>
+<body><main>
+<h1>DRKIRAY · тест YouTube IFrame</h1>
+<p>Linkin Park — Numb · ID: <code>kXYiU_JCYtU</code></p>
+<div id="frame"></div>
+<p><button id="play" disabled>▶ Воспроизвести</button> <button id="pause" disabled>Ⅱ Пауза</button></p>
+<div id="status" role="status">Загрузка API YouTube…</div>
+<pre id="log"></pre>
+<p>Контроль: <a href="https://www.youtube.com/watch?v=kXYiU_JCYtU" target="_blank" rel="noopener">Открыть оригинал на YouTube</a>.</p>
+<script>
+const status=document.getElementById('status'),log=document.getElementById('log'),play=document.getElementById('play'),pause=document.getElementById('pause');
+function report(message){status.textContent=message;log.textContent+=new Date().toLocaleTimeString()+' · '+message+'\n';}
+report('Адрес страницы: '+location.origin);
+const frame=document.createElement('iframe');
+frame.id='yt';frame.title='Linkin Park — Numb';
+frame.referrerPolicy='strict-origin-when-cross-origin';
+frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+frame.allowFullscreen=true;
+frame.src='https://www.youtube.com/embed/kXYiU_JCYtU?enablejsapi=1&playsinline=1&origin='+encodeURIComponent(location.origin);
+document.getElementById('frame').append(frame);
+let player;
+window.onYouTubeIframeAPIReady=function(){
+ player=new YT.Player('yt',{events:{
+ onReady(){play.disabled=false;pause.disabled=false;report('Плеер готов. Нажми «Воспроизвести».');},
+ onStateChange(e){const states={'-1':'Не запущено',0:'Завершено',1:'Воспроизводится',2:'Пауза',3:'Буферизация',5:'Готово к запуску'};report(states[e.data]||('Состояние: '+e.data));},
+ onError(e){const errors={2:'Некорректный параметр',5:'Ошибка HTML5',100:'Видео недоступно',101:'Встраивание запрещено',150:'Встраивание запрещено',153:'Не передана идентификация клиента'};report('Ошибка YouTube '+e.data+': '+(errors[e.data]||'Неизвестная ошибка'));},
+ onAutoplayBlocked(){report('Автовоспроизведение заблокировано браузером. Нажми Play в видео.');}
+ }});
+};
+play.onclick=()=>player&&player.playVideo();pause.onclick=()=>player&&player.pauseVideo();
+const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=()=>report('Не удалось загрузить API YouTube.');document.head.append(api);
+</script>
+</main></body></html>
